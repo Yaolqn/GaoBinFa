@@ -114,6 +114,10 @@ mybatis-plus:
         map-underscore-to-camel-case: true
         log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
+# 应用自定义配置（启动时在终端显示的初始网页地址，后续可修改）
+app:
+  welcome-url: http://localhost:8080/login/toLogin
+
 # MyBatis SQL打印（方法接口所在的包，不是Mapper.xml所在的包）
 logging:
     level:
