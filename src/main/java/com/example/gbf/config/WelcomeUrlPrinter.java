@@ -21,6 +21,8 @@ public class WelcomeUrlPrinter {
         System.out.println("========================================");
         System.out.println("  应用已启动，初始访问地址：");
         System.out.println("  " + welcomeUrl);
+        System.out.println("  测试用账号：13609734283");
+        System.out.println("  密码：123456");
         System.out.println("========================================");
         System.out.println();
     }
