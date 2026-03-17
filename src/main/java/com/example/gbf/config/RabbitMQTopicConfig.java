@@ -4,6 +4,7 @@ import org.springframework.amqp.core.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+// 配置类，定义一个RabbitMQ的Topic交换机配置类
 @Configuration
 public class RabbitMQTopicConfig {
 

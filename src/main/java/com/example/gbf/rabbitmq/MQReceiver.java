@@ -22,6 +22,19 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class MQReceiver {
 
+    private final GoodsService goodsService;
+    private final SeckillOrderService seckillOrderService;
+    private final OrderService orderService;
+    private final RedisTemplate<String, Object> redisTemplate;
+
+    public MQReceiver(GoodsService goodsService, SeckillOrderService seckillOrderService,
+                      OrderService orderService, RedisTemplate<String, Object> redisTemplate) {
+        this.goodsService = goodsService;
+        this.seckillOrderService = seckillOrderService;
+        this.orderService = orderService;
+        this.redisTemplate = redisTemplate;
+    }
+
     @RabbitListener(queues = "queue")
     public void receive(Object msg) {
         log.info("接受消息:" + msg);
@@ -69,19 +82,8 @@ public class MQReceiver {
         log.info("QUEUE02接受消息" + new String(msg.getBody()));
     }
 
-    @Autowired
-    private GoodsService goodsService;
-
-    @Autowired
-    private SeckillOrderService seckillOrderService;
-
-    @Autowired
-    private OrderService orderService;
-
-    @Autowired
-    private RedisTemplate redisTemplate;
-
     //下单操作
+    // 只判断库存、判断是否重复秒杀
     @RabbitListener(queues = "seckillQueue")
     public void receiveSeckill(String msg){
         log.info("接受的消息："+msg);

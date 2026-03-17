@@ -6,6 +6,7 @@ import org.thymeleaf.util.StringUtils;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+// 手机号验证工具类
 public class ValidatorUtil {
 
     //正则表达式

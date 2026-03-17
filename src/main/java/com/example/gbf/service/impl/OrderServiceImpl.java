@@ -55,12 +55,17 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
     private RedisTemplate redisTemplate;
 
     //秒杀
+    // 由MQReceiver调用
+    // 进行库存删减并生成订单
     @Override
     public Order seckill(User user, GoodsVo goods) {
         ValueOperations valueOperations = redisTemplate.opsForValue();
         //秒杀商品表减库存
+        //真正的减少数据库库存（Mybatis-Plus
+        //QueryWrapper用于构造查询条件
         SeckillGoods seckillGoods = seckillGoodsService.getOne(new QueryWrapper<SeckillGoods>().eq("goods_id", goods.getId()));
         seckillGoods.setStockCount(seckillGoods.getStockCount() - 1);
+        //UpdateWrapper用于构造更新条件
         boolean result = seckillGoodsService.update(new UpdateWrapper<SeckillGoods>().setSql("stock_count = " + "stock_count - 1").eq("goods_id", goods.getId()).gt("stock_count", 0));
         if (seckillGoods.getStockCount() < 1) {
             //判断是否还有库存

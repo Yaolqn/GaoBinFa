@@ -68,7 +68,9 @@ public class SecKillController implements InitializingBean {
     //<goodsId,是否库存为空>
     private Map<Long, Boolean> EmptyStockMap = new HashMap<>();
 
-    //秒杀静态化
+    //秒杀静态化（正式使用）
+    // 秒杀下单接口，使用RabbitMQ实现异步，提高系统性能
+    // MQReceiver：接收秒杀消息，调用OrderService完成下单减库存操作
     @RequestMapping(value = "/{path}/doSecKill", method = RequestMethod.POST)
     @ResponseBody
     public RespBean doSeckill(@PathVariable String path, User user, Long goodsId) {
@@ -136,6 +138,7 @@ public class SecKillController implements InitializingBean {
          */
     }
 
+    // 已弃用
     @RequestMapping("/doSecKill2")
     public String doSeckill2(Model model, User user, Long goodsId) {
         if (user == null) {
@@ -173,6 +176,7 @@ public class SecKillController implements InitializingBean {
     }
 
     //获取秒杀地址
+    // 需要登录，防止重复秒杀，有验证码，有请求限制
     @AccessLimit(second=5, maxCount=5, needLogin=true)
     @RequestMapping(value = "/path", method = RequestMethod.GET)
     @ResponseBody
@@ -181,6 +185,7 @@ public class SecKillController implements InitializingBean {
             return RespBean.error(RespBeanEnum.SESSION_ERROR);
         }
 
+        // 验证验证码
         boolean check = orderService.checkCaptcha(user, goodsId, captcha);
         if (!check) {
             return RespBean.error(RespBeanEnum.ERROR_CAPTCHA);

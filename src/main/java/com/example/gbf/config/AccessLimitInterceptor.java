@@ -57,8 +57,10 @@ public class AccessLimitInterceptor implements HandlerInterceptor {
             ValueOperations valueOperations = redisTemplate.opsForValue();
             Integer count = (Integer) valueOperations.get(key);
             if (count == null) {
+                // 第一次访问，存入缓存，访问次数为1
                 valueOperations.set(key, 1, second, TimeUnit.SECONDS);
             } else if (count < maxCount) {
+                // 自增缓存中访问次数，1秒内最多访问maxCount次
                 valueOperations.increment(key);
             }else {
                 render(response, RespBeanEnum.ACCESS_LIMIT_REACHED);
@@ -69,6 +71,7 @@ public class AccessLimitInterceptor implements HandlerInterceptor {
     }
 
     //构建返回对象
+    // 通过response返回对象
     private void render(HttpServletResponse response, RespBeanEnum respBeanEnum) throws IOException {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");

@@ -36,7 +36,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     private RedisTemplate redisTemplate;
 
     //登录逻辑
-    //前端获取手机号与密码 -> 手机号与密码比对数据库获取用户信息 -> 生成一条用户专属的字符串，与用户结构体并存于redis，浏览器设置Cookie为专属字符串
+    //前端获取手机号与密码
+    // -> 手机号与密码比对数据库获取用户信息
+    // -> 生成一条用户专属的字符串，与用户结构体并存于redis，浏览器设置Cookie为专属字符串
     @Override
     public RespBean doLogin(LoginVo loginVo, HttpServletRequest request, HttpServletResponse response) {
         String mobile = loginVo.getMobile();
@@ -54,6 +56,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         //生成Cookie
         String ticket = UUIDUtil.uuid();
         //将用户信息存入redis中
+        // 实现分布式session
+        // 用户在其他实例无需再次登录
         redisTemplate.opsForValue().set("user:" + ticket, user);
         CookieUtil.setCookie(request, response, "userTicket", ticket);
         return RespBean.success();
@@ -73,6 +77,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     //更新密码
+    // 删除redis中用户对象且需要用户登录，确保密码修改安全性
     @Override
     public RespBean updatePassword(String userTicket, String password, HttpServletRequest request, HttpServletResponse response) {
 
